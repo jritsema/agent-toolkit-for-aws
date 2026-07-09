@@ -238,6 +238,8 @@ Note: image **versions incur storage cost** even when no MicroVMs are running on
 
 - Forgetting to `EXPOSE <your application port>` in the Dockerfile — all apps run in a container, so the port your hooks and server bind to must be exposed.
 - Forgetting to bind hooks to `0.0.0.0` — Lambda calls hooks over the network namespace, so localhost-only listeners are unreachable.
+- Installing `curl`, `wget`, or packages that depend on `libcurl` — the `al2023-minimal` base image ships `curl-minimal` which conflicts with the full `curl` RPM. Since `wget` pulls in `curl` as a dependency, installing it will fail with a "Could not depsolve transaction" error. Use `curl` (already on PATH via `curl-minimal`) for HTTP requests instead.
+- Using unsupported `dnf` flags like `--allowerasing` or `--best` — the minimal base image uses a stripped-down package manager that does not support all standard dnf options. Stick to `dnf install -y <packages> && dnf clean all`.
 - Generating per-instance state in the Dockerfile — that state is **shared** across all MicroVMs from the snapshot. See [`snapshots-and-uniqueness.md`](snapshots-and-uniqueness.md).
 - We recommend using `public.ecr.aws/lambda/microvms:al2023-minimal` as the base registry. See [`snapshots-and-uniqueness.md`](snapshots-and-uniqueness.md).
 - Cross-region S3 artifact — must match the image's region.

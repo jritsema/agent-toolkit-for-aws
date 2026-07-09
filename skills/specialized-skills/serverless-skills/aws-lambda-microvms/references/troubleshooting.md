@@ -26,6 +26,10 @@ aws lambda-microvms list-microvm-image-builds \
 | `DISK_STORAGE_FULL` | Build exceeded disk. | Trim layers (multi-stage builds, `--no-install-recommends`, clean caches). |
 | `INTERNAL_PLATFORM_ERROR` | Service-side. | Retry. If persistent, contact support. |
 
+### `curl-minimal` package conflict
+
+The `al2023-minimal` base image includes `curl-minimal` which provides the `curl` command but conflicts with the full `curl` RPM. If `dnf install` fails with "Could not depsolve transaction" mentioning `curl-minimal`, remove `curl`, `wget`, or any package that depends on the full `curl` from your install list. The `curl` command is already available on PATH via `curl-minimal`. Also note that the minimal image's package manager does not support flags like `--allowerasing` — if you see "Unknown option", remove those flags.
+
 ### `/ready` hook caused build failure
 
 The `/ready` and `/validate` hooks are asynchronous — return 503 until the application is ready/validated, and the platform will retry. If the application blocks the request instead of returning 503 promptly, a single hung call can consume the whole hook timeout window before the platform gets a chance to retry. If `/ready` never returns 200 (or the timeout elapses), the build fails. Look at the application's CloudWatch logs (`/aws/lambda-microvms/<image-name>`) for stack traces from your hook server.
